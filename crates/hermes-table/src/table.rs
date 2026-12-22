@@ -1,8 +1,12 @@
+use std::sync::Arc;
+
 use deltalake_core::{
     DeltaTable, DeltaTableError, StructType,
     arrow::{
         array::RecordBatch,
+        compute::{CastOptions, cast_with_options},
         datatypes::{Schema, SchemaRef},
+        error::ArrowError,
     },
     kernel::{engine::arrow_conversion::TryIntoKernel, transaction::CommitProperties},
     logstore::{LogStoreRef, StorageConfig, default_logstore},
@@ -42,14 +46,17 @@ impl Table {
             table: table.url.clone(),
             reason,
         };
+
         if schema.fields().is_empty() {
             return Err(invalid("a table needs at least one column".into()));
         }
+
         for column in partition_by {
             if schema.field_with_name(column).is_err() {
                 return Err(invalid(format!("no such partition column: {column}")));
             }
         }
+
         let columns: StructType = schema
             .try_into_kernel()
             .map_err(|e| invalid(e.to_string()))?;
@@ -79,6 +86,7 @@ impl Table {
                 });
             }
         };
+
         Ok(table)
     }
 
@@ -120,41 +128,24 @@ impl Table {
     /// Adds rows in a single commit: readers see all of them or none. Safe to call from many
     /// writers at once. Returns the new version, or the current one if there are no rows.
     ///
-    /// All batches must have the same schema, with exactly the table's columns. Values are
-    /// cast to the column's type where possible, so the text `"12"` fits a number column.
+    /// Every batch needs exactly the table's columns, in any order. Values are cast to the
+    /// column's type where possible, so the text `"12"` fits a number column.
     pub async fn append(
         &mut self,
         batches: impl IntoIterator<Item = RecordBatch>,
     ) -> TableResult<u64> {
+        let schema = self.schema()?;
         let batches: Vec<_> = batches
             .into_iter()
             .filter(|batch| batch.num_rows() > 0)
-            .collect();
-        let Some(first) = batches.first() else {
+            .map(|batch| fit_to_schema(&batch, &schema))
+            .collect::<Result<_, _>>()
+            .map_err(|e| TableError::SchemaMismatch {
+                table: self.url.clone(),
+                reason: e.to_string(),
+            })?;
+        if batches.is_empty() {
             return Ok(self.version());
-        };
-
-        let mismatch = |reason| TableError::SchemaMismatch {
-            table: self.url.clone(),
-            reason,
-        };
-        // delta-rs panics on this instead of returning an error.
-        if batches.iter().any(|batch| batch.schema() != first.schema()) {
-            return Err(mismatch("the batches have different schemas".into()));
-        }
-        // delta-rs rejects this too, but not with an error callers can tell apart.
-        for field in self.schema()?.fields().iter().filter(|f| !f.is_nullable()) {
-            let has_nulls = |batch: &RecordBatch| {
-                batch
-                    .column_by_name(field.name())
-                    .is_some_and(|column| column.null_count() > 0)
-            };
-            if batches.iter().any(has_nulls) {
-                return Err(mismatch(format!(
-                    "null in required column {}",
-                    field.name()
-                )));
-            }
         }
 
         self.delta = self
@@ -198,6 +189,7 @@ impl Table {
             &parsed,
             &StorageConfig::default(),
         );
+
         Ok(Self {
             url,
             delta: DeltaTable::new(log_store),
@@ -243,6 +235,39 @@ impl Table {
     fn error(&self, err: DeltaTableError) -> TableError {
         TableError::from_delta(&self.url, err)
     }
+}
+
+/// Reorders and casts a batch to the table's schema, or explains why it does not fit.
+///
+/// delta-rs does this too, but reports problems as plain text, and panics if the batches of
+/// one write have different schemas.
+fn fit_to_schema(batch: &RecordBatch, schema: &SchemaRef) -> Result<RecordBatch, ArrowError> {
+    if batch.num_columns() != schema.fields().len() {
+        return Err(ArrowError::SchemaError(format!(
+            "expected {} columns, got {}",
+            schema.fields().len(),
+            batch.num_columns()
+        )));
+    }
+
+    // Fail on values that do not fit instead of turning them into nulls.
+    let options = CastOptions {
+        safe: false,
+        ..Default::default()
+    };
+    let columns = schema
+        .fields()
+        .iter()
+        .map(|field| {
+            let column = batch.column_by_name(field.name()).ok_or_else(|| {
+                ArrowError::SchemaError(format!("missing column {}", field.name()))
+            })?;
+            cast_with_options(column, field.data_type(), &options)
+        })
+        .collect::<Result<_, _>>()?;
+
+    // Also rejects nulls in required columns.
+    RecordBatch::try_new(Arc::clone(schema), columns)
 }
 
 #[cfg(test)]

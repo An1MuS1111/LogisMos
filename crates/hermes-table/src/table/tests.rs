@@ -1,5 +1,3 @@
-use std::sync::Arc;
-
 use deltalake_core::arrow::{
     array::{ArrayRef, AsArray, Int64Array, StringArray},
     datatypes::{DataType, Field, Int64Type},
@@ -179,6 +177,25 @@ async fn bad_appends_change_nothing() {
     assert_eq!(table.append([batch(&[], "a")]).await.unwrap(), 0);
     table.refresh().await.unwrap();
     assert_eq!(table.version(), 0);
+}
+
+#[tokio::test]
+async fn appends_are_fitted_to_the_table() {
+    let bucket = BucketHandle::in_memory();
+    let mut table = Table::create(&bucket, &location("acme"), &schema(), &[])
+        .await
+        .unwrap();
+
+    // Other column order and types, and not the same ones in every batch.
+    let city: ArrayRef = Arc::new(StringArray::from(vec!["Oslo"]));
+    let id: ArrayRef = Arc::new(StringArray::from(vec!["12"]));
+    let reordered = RecordBatch::try_from_iter([("city", city), ("id", id)]).unwrap();
+    table
+        .append([batch(&[1], "Pune"), reordered])
+        .await
+        .unwrap();
+
+    assert_eq!(ids(&table).await, [1, 12]);
 }
 
 #[tokio::test(flavor = "multi_thread")]

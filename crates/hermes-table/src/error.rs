@@ -1,6 +1,4 @@
-use deltalake_core::{
-    DeltaTableError, arrow::error::ArrowError, kernel::transaction::TransactionError,
-};
+use deltalake_core::{DeltaTableError, kernel::transaction::TransactionError};
 use thiserror::Error;
 
 #[derive(Error, Debug)]
@@ -41,10 +39,9 @@ impl TableError {
         let table = table.to_owned();
 
         match err {
-            DeltaTableError::SchemaMismatch { msg: reason }
-            | DeltaTableError::Arrow {
-                source: ArrowError::SchemaError(reason) | ArrowError::CastError(reason),
-            } => Self::SchemaMismatch { table, reason },
+            DeltaTableError::SchemaMismatch { msg: reason } => {
+                Self::SchemaMismatch { table, reason }
+            }
             DeltaTableError::VersionAlreadyExists(_)
             | DeltaTableError::Transaction {
                 source: TransactionError::CommitConflict(_) | TransactionError::MaxCommitAttempts(_),
