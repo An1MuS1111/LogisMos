@@ -1,0 +1,48 @@
+# Hermes local configuration example.
+#
+# Copy this file to `.cargo/config.toml` and fill in your own keys:
+#     cp .cargo/config.toml.example .cargo/config.toml
+#
+# Cargo sets everything under [env] as environment variables for
+# `cargo run` and `cargo test`. The real `.cargo/config.toml` is
+# gitignored because it holds credentials. Never commit it.
+
+[env]
+
+# ── Storage: local RustFS (docker compose) ──────────────────────────
+# Where the S3 API lives. Leave unset on real AWS.
+HERMES_STORAGE_ENDPOINT = "http://localhost:9000"
+
+# Used for request signing. RustFS accepts any value.
+HERMES_STORAGE_REGION = "us-east-1"
+
+# Service user created in RustFS for Hermes (not the root key).
+HERMES_STORAGE_ACCESS_KEY_ID = "hermes-svc"
+HERMES_STORAGE_SECRET_ACCESS_KEY = "change-me-generate-with-openssl-rand-hex-24"
+
+# Self-hosted S3 has no per-bucket DNS: use http://host/bucket/key.
+HERMES_STORAGE_FORCE_PATH_STYLE = "true"
+
+# Local RustFS has no TLS. Must be "false" (or unset) anywhere else.
+HERMES_STORAGE_ALLOW_HTTP = "true"
+
+# One bucket per concern, prefixed with the environment name.
+HERMES_BUCKET_LANDING = "hermes-local-landing"
+HERMES_BUCKET_LAKE = "hermes-local-lake"
+HERMES_BUCKET_ARTIFACTS = "hermes-local-artifacts"
+HERMES_BUCKET_SYSTEM = "hermes-local-system"
+
+
+# ── Production on AWS, for reference ────────────────────────────────
+# Set these through your deployment (Kubernetes Secret, CI), not this file.
+#
+# HERMES_STORAGE_ENDPOINT          -> unset
+# HERMES_STORAGE_REGION            = "ap-south-1"
+# HERMES_STORAGE_ACCESS_KEY_ID     = <from secret store>
+# HERMES_STORAGE_SECRET_ACCESS_KEY = <from secret store>
+# HERMES_STORAGE_FORCE_PATH_STYLE  -> unset (false)
+# HERMES_STORAGE_ALLOW_HTTP        -> unset (false)
+# HERMES_BUCKET_LANDING            = "hermes-prod-landing"
+# HERMES_BUCKET_LAKE               = "hermes-prod-lake"
+# HERMES_BUCKET_ARTIFACTS          = "hermes-prod-artifacts"
+# HERMES_BUCKET_SYSTEM             = "hermes-prod-system"

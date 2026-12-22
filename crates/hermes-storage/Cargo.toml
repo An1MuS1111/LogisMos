@@ -1,0 +1,24 @@
+[package]
+name = "hermes-storage"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+futures.workspace = true
+hermes-config.workspace = true
+http.workspace = true
+object_store.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+url.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+anyhow.workspace = true
+reqwest.workspace = true
+serial_test.workspace = true

@@ -1,0 +1,46 @@
+# Local development services for Hermes.
+#
+#   cd docker
+#   cp .env.example .env        # then fill in real secrets
+#   docker compose up -d
+#   ./rustfs/bootstrap.sh        # create buckets + the Hermes service user
+#
+# S3 API:  http://localhost:9000
+# Console: http://localhost:9001
+
+name: hermes
+
+services:
+  # Sets ownership of the data volume to the user RustFS runs as (UID/GID 10001).
+  rustfs-perms:
+    image: alpine:3.21
+    user: root
+    command: ["chown", "-R", "10001:10001", "/data"]
+    volumes:
+      - rustfs-data:/data
+
+  rustfs:
+    image: ${RUSTFS_IMAGE:-rustfs/rustfs:1.0.4}
+    depends_on:
+      rustfs-perms:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      # Bound to localhost only, so the storage isn't reachable from your network.
+      - "127.0.0.1:9000:9000"   # S3 API
+      - "127.0.0.1:9001:9001"   # web console
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: "true"
+      # Root credentials: used only by bootstrap.sh and the console, never by Hermes services.
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?set RUSTFS_ACCESS_KEY in docker/.env}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?set RUSTFS_SECRET_KEY in docker/.env}
+    volumes:
+      - rustfs-data:/data
+
+volumes:
+  rustfs-data:

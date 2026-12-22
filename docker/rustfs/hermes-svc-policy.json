@@ -1,0 +1,20 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ListBuckets",
+      "Effect": "Allow",
+      "Action": ["s3:ListAllMyBuckets", "s3:GetBucketLocation"],
+      "Resource": ["arn:aws:s3:::*"]
+    },
+    {
+      "Sid": "HermesBucketsOnly",
+      "Effect": "Allow",
+      "Action": ["s3:*"],
+      "Resource": [
+        "arn:aws:s3:::__PREFIX__-*",
+        "arn:aws:s3:::__PREFIX__-*/*"
+      ]
+    }
+  ]
+}
