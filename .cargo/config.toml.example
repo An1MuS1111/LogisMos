@@ -33,6 +33,26 @@ HERMES_BUCKET_ARTIFACTS = "hermes-local-artifacts"
 HERMES_BUCKET_SYSTEM = "hermes-local-system"
 
 
+# ── Database: local Postgres (docker compose) ───────────────────────
+HERMES_DB_HOST = "localhost"
+HERMES_DB_PORT = "5432"
+HERMES_DB_USER = "hermes"
+HERMES_DB_NAME = "hermes"
+# Same value as POSTGRES_PASSWORD in docker/.env.
+HERMES_DB_PASSWORD = "change-me"
+
+# ── API server ──────────────────────────────────────────────────────
+HERMES_SERVER_ADDR = "127.0.0.1:8080"
+
+# The address people open in their browser. Requests from other sites are refused.
+# In development that is Vite, which serves web/. Must be https:// anywhere but on localhost.
+HERMES_PUBLIC_ORIGIN = "http://localhost:5173"
+
+# Signs the session cookies. Generate with: openssl rand -hex 64
+# Changing it logs everyone out.
+HERMES_SESSION_KEY = "change-me-generate-with-openssl-rand-hex-64"
+
+
 # ── Production on AWS, for reference ────────────────────────────────
 # Set these through your deployment (Kubernetes Secret, CI), not this file.
 #
