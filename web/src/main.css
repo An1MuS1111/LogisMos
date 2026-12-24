@@ -1,0 +1,76 @@
+:root {
+  color-scheme: dark;
+
+  /* Surfaces, from the back to the front. */
+  --nav: #161a1f;
+  --bg: #1c2127;
+  --panel: #252a31;
+
+  --line: rgb(255 255 255 / 9%);
+  --hover: rgb(255 255 255 / 5%);
+  --selected: rgb(255 255 255 / 9%);
+
+  --text: #f6f7f9;
+  --muted: #abb3bf;
+  --accent: #2d72d2;
+  --link: #8abbff;
+  --success: #72ca9b;
+
+  --mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  /* Blueprint's own font settings. Setting the font on `body` alone would miss its menus. */
+  --bp-typography-family-default: "Inter Variable", system-ui, sans-serif;
+  --bp-typography-family-mono: var(--mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--bp-typography-family-default);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: -0.005em;
+}
+
+#root {
+  min-height: 100dvh;
+  display: grid;
+}
+
+/* Invisible elements that keep keyboard focus inside open menus and dialogs. */
+[class*="-focus-trap"]:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

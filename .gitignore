@@ -2,6 +2,8 @@
 **/*.rs.bk
 *.pdb
 .DS_Store
+/web/node_modules
+/web/dist
 
 # Local config with credentials
 /.cargo/config.toml

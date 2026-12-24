@@ -1,0 +1,139 @@
+.layout {
+  display: grid;
+  grid-template: auto 1fr auto / 232px minmax(0, 1fr);
+  grid-template-areas: "logo main" "nav main" "account main";
+}
+
+/* The three parts of the sidebar. */
+.logo,
+.nav,
+.account {
+  background: var(--nav);
+  border-right: 1px solid var(--line);
+}
+
+.logo {
+  grid-area: logo;
+  padding: 18px 20px 14px;
+}
+
+.nav {
+  grid-area: nav;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+}
+
+.account {
+  grid-area: account;
+  min-width: 0;
+  padding: 10px;
+}
+
+.nav .link,
+.upcoming {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+
+.nav .link {
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+
+.nav .link:hover {
+  background: var(--hover);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nav .active,
+.nav .active:hover {
+  background: var(--selected);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.tag {
+  margin-left: auto;
+}
+
+.account .accountButton {
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.main {
+  grid-area: main;
+  padding: 40px 48px;
+}
+
+/* Phones and narrow windows: the sidebar becomes two rows at the top. */
+@media (max-width: 760px) {
+  .layout {
+    grid-template: 56px auto 1fr / auto minmax(0, 1fr);
+    grid-template-areas: "logo account" "nav nav" "main main";
+  }
+
+  .logo,
+  .nav,
+  .account {
+    border-right: none;
+  }
+
+  .logo {
+    padding: 16px;
+  }
+
+  .account {
+    display: flex;
+    justify-content: flex-end;
+    padding: 8px;
+  }
+
+  .account > * {
+    width: auto;
+    min-width: 0;
+  }
+
+  .nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 0 8px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav .link,
+  .upcoming {
+    flex-shrink: 0;
+  }
+
+  .nav .tag {
+    display: none;
+  }
+
+  .main {
+    padding: 28px 16px;
+  }
+}

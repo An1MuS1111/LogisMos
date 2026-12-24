@@ -1,0 +1,65 @@
+.page {
+  max-width: 760px;
+}
+
+.intro {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.steps {
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+}
+
+.step + .step {
+  border-top: 1px solid var(--line);
+}
+
+.number,
+.done {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.done {
+  border-color: transparent;
+  background: rgb(35 133 81 / 25%);
+  color: var(--success);
+}
+
+.text {
+  color: var(--muted);
+}
+
+.tables {
+  margin-top: 40px;
+}
+
+.empty {
+  margin-top: 12px;
+  padding: 32px 20px;
+  border: 1px dashed rgb(255 255 255 / 16%);
+  border-radius: 10px;
+  color: var(--muted);
+  text-align: center;
+}
