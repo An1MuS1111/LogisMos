@@ -14,4 +14,15 @@ anyhow.workspace = true
 sqlx.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
-hermes-config.workspace = true 
+hermes-config.workspace = true
+hermes-auth.workspace = true
+axum.workspace = true
+serde.workspace = true
+tower-sessions.workspace = true
+tower-sessions-sqlx-store.workspace = true
+tower_governor.workspace = true
+uuid = { workspace = true, features = ["serde"] }
+
+[dev-dependencies]
+serde_json.workspace = true
+tower.workspace = true
