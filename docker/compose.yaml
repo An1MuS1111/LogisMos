@@ -7,6 +7,7 @@
 #
 # S3 API:  http://localhost:9000
 # Console: http://localhost:9001
+# Postgres: localhost:5432
 
 name: hermes
 
@@ -42,5 +43,30 @@ services:
     volumes:
       - rustfs-data:/data
 
+  # Users, sessions and (later) the table catalog.
+  postgres:
+    image: ${POSTGRES_IMAGE:-postgres:18}
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      # Localhost only. Change POSTGRES_PORT in docker/.env if 5432 is taken.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    environment:
+      # Only read when the volume is empty, on the very first start.
+      POSTGRES_USER: ${POSTGRES_USER:-hermes}
+      POSTGRES_DB: ${POSTGRES_DB:-hermes}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in docker/.env}
+    volumes:
+      # Postgres 18+ expects the volume here, not at /var/lib/postgresql/data.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+
 volumes:
   rustfs-data:
+  postgres-data:

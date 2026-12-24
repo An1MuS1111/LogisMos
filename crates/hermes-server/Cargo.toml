@@ -1,0 +1,17 @@
+[package]
+name = "hermes-server"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[features]
+dev = []
+
+[dependencies]
+tokio.workspace = true
+anyhow.workspace = true
+sqlx.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+hermes-config.workspace = true 
