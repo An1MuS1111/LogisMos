@@ -8,6 +8,15 @@ pub enum AuthError {
     #[error("wrong email or password")]
     InvalidCredentials,
 
+    #[error("this account does not belong to any workspace")]
+    NoTenant,
+
+    #[error("not a valid email address")]
+    InvalidEmail,
+
+    #[error("this email is already registered")]
+    EmailTaken,
+
     #[error("password must be 15 to 128 characters")]
     PasswordLength,
 

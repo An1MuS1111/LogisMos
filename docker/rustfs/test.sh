@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Runs every test, including the ones that need a real RustFS.
+# Runs the storage and table tests, including the ones that need a real RustFS.
+# The ones that need Postgres are in docker/postgres/test.sh.
 #
 # Starts a separate throwaway RustFS and removes it afterwards. Your development server
 # and its data are not touched. Needs docker and curl.
@@ -15,8 +16,10 @@ ACCESS_KEY="hermes-test"
 SECRET_KEY="hermes-test-secret"
 export HERMES_TEST_ENDPOINT="http://127.0.0.1:$PORT"
 
+PACKAGES=(-p hermes-config -p hermes-storage -p hermes-table)
+
 # Compile first, so the server only runs while it is needed.
-cargo test --workspace --no-run
+cargo test "${PACKAGES[@]}" --no-run
 
 trap 'docker rm -f "$NAME" >/dev/null 2>&1 || true' EXIT
 docker run -d --rm --name "$NAME" -p "127.0.0.1:$PORT:9000" \
@@ -35,4 +38,4 @@ for suffix in landing lake artifacts system; do
     --user "$ACCESS_KEY:$SECRET_KEY" "$HERMES_TEST_ENDPOINT/hermes-test-$suffix"
 done
 
-cargo test --workspace --no-fail-fast -- --include-ignored
+cargo test "${PACKAGES[@]}" --no-fail-fast -- --include-ignored
